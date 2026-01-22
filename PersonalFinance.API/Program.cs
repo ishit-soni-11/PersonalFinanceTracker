@@ -39,7 +39,11 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowReactApp",
         builder =>
         {
-            builder.WithOrigins("http://localhost:3000", "http://localhost:3001")  // Added 3001
+            builder.SetIsOriginAllowed(origin =>
+                    origin.StartsWith("http://localhost:") ||
+                    origin.StartsWith("http://127.0.0.1:") ||
+                    origin.StartsWith("http://[::]:") ||
+                    origin.StartsWith("http://[::1]:"))
                    .AllowAnyHeader()
                    .AllowAnyMethod();
         });
@@ -53,7 +57,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+// Commented out for development to allow HTTP frontend
+// app.UseHttpsRedirection();
 app.UseCors("AllowReactApp");
 app.UseAuthentication();
 app.UseAuthorization();
